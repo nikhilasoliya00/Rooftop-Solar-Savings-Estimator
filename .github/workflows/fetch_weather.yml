@@ -1,0 +1,32 @@
+name: Fetch weather data
+
+# Manual workflow: downloads 10 years of daily sunshine and temperature data from Open-Meteo
+# and commits it to dataset/daily_weather.csv. Run it from the Actions tab (Run workflow).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download the data
+        run: python fetch_weather.py
+
+      - name: Commit the data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dataset/daily_weather.csv
+          git commit -m "Add weather data" || echo "nothing to commit"
+          git push
